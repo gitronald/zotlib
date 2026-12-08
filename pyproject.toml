@@ -21,6 +21,10 @@ repository = "https://github.com/gitronald/zotlib"
 [project.scripts]
 zotlib = "zotlib.cli:app"
 
+# repotemplates release stamp, set by init.sh and install-template; inert to consumers.
+[tool.repotemplates]
+version = "0.21.1"
+
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
