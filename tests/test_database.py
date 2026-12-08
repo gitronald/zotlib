@@ -40,6 +40,16 @@ class TestZoteroDatabase:
         cols = db.get_column_names("items")
         assert cols == ["itemID", "key", "title"]
 
+    def test_get_column_names_unknown_table_raises(self, mock_db):
+        db = ZoteroDatabase(mock_db)
+        with pytest.raises(ValueError, match="no table named"):
+            db.get_column_names("missing")
+
+    def test_get_column_names_rejects_sql_in_name(self, mock_db):
+        db = ZoteroDatabase(mock_db)
+        with pytest.raises(ValueError, match="no table named"):
+            db.get_column_names("items; DROP TABLE items")
+
     def test_query(self, mock_db):
         db = ZoteroDatabase(mock_db)
         result = db.query("SELECT * FROM items")

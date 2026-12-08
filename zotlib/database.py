@@ -44,10 +44,18 @@ class ZoteroDatabase:
             return [row[0] for row in cursor.fetchall()]
 
     def get_column_names(self, table_name: str) -> list[str]:
-        """Get column names for a table."""
+        """Get column names for a table.
+
+        Raises:
+            ValueError: If the database has no table of that name.
+        """
+        if table_name not in self.get_table_names():
+            raise ValueError(f"Database has no table named {table_name!r}")
         with self.connection() as conn:
             cursor = conn.cursor()
-            cursor.execute(f"SELECT * FROM {table_name} LIMIT 0")
+            # The name is one of the database's own tables; quoted as an identifier.
+            quoted = table_name.replace('"', '""')
+            cursor.execute(f'SELECT * FROM "{quoted}" LIMIT 0')
             return [desc[0] for desc in cursor.description]
 
     def query(self, sql: str, params: list[Any] | tuple[Any, ...] | None = None) -> pl.DataFrame:
