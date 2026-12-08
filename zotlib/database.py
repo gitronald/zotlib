@@ -1,9 +1,10 @@
 """Database connection and query utilities for Zotero SQLite."""
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
@@ -25,7 +26,7 @@ class ZoteroDatabase:
             raise FileNotFoundError(f"Zotero database not found: {self.database_path}")
 
     @contextmanager
-    def connection(self) -> Iterator[sqlite3.Connection]:
+    def connection(self) -> Generator[sqlite3.Connection, None, None]:
         """Context manager for read-only database connection."""
         # Use file URI with mode=ro for read-only access
         uri = f"file:{self.database_path}?mode=ro"
@@ -43,13 +44,21 @@ class ZoteroDatabase:
             return [row[0] for row in cursor.fetchall()]
 
     def get_column_names(self, table_name: str) -> list[str]:
-        """Get column names for a table."""
+        """Get column names for a table.
+
+        Raises:
+            ValueError: If the database has no table of that name.
+        """
+        if table_name not in self.get_table_names():
+            raise ValueError(f"Database has no table named {table_name!r}")
         with self.connection() as conn:
             cursor = conn.cursor()
-            cursor.execute(f"SELECT * FROM {table_name} LIMIT 0")
+            # The name is one of the database's own tables; quoted as an identifier.
+            quoted = table_name.replace('"', '""')
+            cursor.execute(f'SELECT * FROM "{quoted}" LIMIT 0')
             return [desc[0] for desc in cursor.description]
 
-    def query(self, sql: str, params: list | tuple | None = None) -> pl.DataFrame:
+    def query(self, sql: str, params: list[Any] | tuple[Any, ...] | None = None) -> pl.DataFrame:
         """Execute a query and return results as DataFrame.
 
         Args:

@@ -1,7 +1,10 @@
 [project]
 name = "zotlib"
-version = "0.4.9"
+version = "0.4.10"
 description = "Extract and format bibliographic data from Zotero databases"
+authors = [
+    {name = "gitronald", email = "gitronald@users.noreply.github.com"}
+]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -12,14 +15,24 @@ dependencies = [
     "polars>=1.44.2",
 ]
 
+[project.urls]
+repository = "https://github.com/gitronald/zotlib"
+
 [project.scripts]
 zotlib = "zotlib.cli:app"
 
+# repotemplates release stamp, set by init.sh and install-template; inert to consumers.
+[tool.repotemplates]
+version = "0.21.1"
+keep = {".github/workflows/publish.yml" = "0.21.1"}
+
 [dependency-groups]
 dev = [
-    "pytest>=8.0.0",
+    "pytest>=9.1.1",
     "ipykernel>=6.29.0",
-    "ruff>=0.15.7",
+    # Same minor as the ruff-pre-commit rev in .pre-commit-config.yaml; bump the two together.
+    "ruff>=0.17,<0.18",
+    "pyrefly>=1.3.2",
     "pytest-cov>=7.1.0",
     "pre-commit>=4.6.0",
 ]
@@ -28,9 +41,51 @@ dev = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.sdist]
+# Ship only what a PyPI consumer needs; a leading "/" anchors each path to the root.
+# hatchling always adds pyproject.toml, PKG-INFO, and .gitignore, so keep secrets out of them.
+only-include = [
+    "/zotlib",
+    "/README.md",
+    "/CHANGELOG.md",
+]
+
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 100
+# ruff formats Python fences in Markdown; keep it off plans and the changelog.
+extend-exclude = [".planners/", "CHANGELOG.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP"]
+
+[tool.pyrefly]
+preset = "strict"
+python-version = "3.11"
+project-includes = ["."]
+project-excludes = ["**/__pycache__", "**/.venv"]
+
+# tests/ stays type-checked, but unannotated pytest fixture params don't fail implicit-any.
+[[tool.pyrefly.sub-config]]
+matches = "tests/**"
+
+[tool.pyrefly.sub-config.errors]
+implicit-any = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["zotlib"]
+branch = true
+
+[tool.coverage.report]
+skip_empty = true
+fail_under = 50
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+]

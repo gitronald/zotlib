@@ -96,4 +96,5 @@ class TestGetPdfsDir:
 
     def test_not_found(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr("zotlib.config.discover_pdfs_dir", lambda: None)
         assert get_pdfs_dir() is None

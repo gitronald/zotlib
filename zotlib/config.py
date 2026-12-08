@@ -1,12 +1,14 @@
 """Configuration management for zotlib."""
 
 import os
+import tomllib
 from pathlib import Path
+from typing import Any
 
 CONFIG_FILE = "zotlib.toml"
 
 
-def load_config() -> dict:
+def load_config() -> dict[str, Any]:
     """Load configuration from zotlib.toml if it exists.
 
     Returns a dict with keys like 'database', 'pdfs_dir' or empty dict.
@@ -14,11 +16,6 @@ def load_config() -> dict:
     config_path = Path(CONFIG_FILE)
     if not config_path.exists():
         return {}
-
-    try:
-        import tomllib
-    except ModuleNotFoundError:
-        import tomli as tomllib
 
     text = config_path.read_text()
     data = tomllib.loads(text)
