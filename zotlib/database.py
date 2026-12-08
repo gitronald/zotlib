@@ -1,9 +1,10 @@
 """Database connection and query utilities for Zotero SQLite."""
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
@@ -25,7 +26,7 @@ class ZoteroDatabase:
             raise FileNotFoundError(f"Zotero database not found: {self.database_path}")
 
     @contextmanager
-    def connection(self) -> Iterator[sqlite3.Connection]:
+    def connection(self) -> Generator[sqlite3.Connection, None, None]:
         """Context manager for read-only database connection."""
         # Use file URI with mode=ro for read-only access
         uri = f"file:{self.database_path}?mode=ro"
@@ -49,7 +50,7 @@ class ZoteroDatabase:
             cursor.execute(f"SELECT * FROM {table_name} LIMIT 0")
             return [desc[0] for desc in cursor.description]
 
-    def query(self, sql: str, params: list | tuple | None = None) -> pl.DataFrame:
+    def query(self, sql: str, params: list[Any] | tuple[Any, ...] | None = None) -> pl.DataFrame:
         """Execute a query and return results as DataFrame.
 
         Args:

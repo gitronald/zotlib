@@ -1,5 +1,7 @@
 """Data extraction functions for Zotero database."""
 
+from typing import Any
+
 import polars as pl
 
 from zotlib.database import ZoteroDatabase
@@ -75,7 +77,7 @@ def extract_libraries(db: ZoteroDatabase) -> pl.DataFrame:
     return db.query("SELECT * FROM libraries")
 
 
-def _get_first_notnull(row: dict, cols: list[str]) -> str | None:
+def _get_first_notnull(row: dict[str, Any], cols: list[str]) -> str | None:
     """Get first non-null value from specified columns in a row dict."""
     for col in cols:
         val = row.get(col)

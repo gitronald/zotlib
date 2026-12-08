@@ -3,9 +3,11 @@
 import json
 import shutil
 from pathlib import Path
+from typing import Any
 
 import fitz
 import polars as pl
+from rich.console import Console
 
 from zotlib.database import ZoteroDatabase
 from zotlib.extractors import (
@@ -46,7 +48,7 @@ COLOR_LABELS = {
 }
 
 
-def _str_or(value, default: str = "") -> str:
+def _str_or(value: object, default: str = "") -> str:
     """Coerce a value to string, returning default for NaN/None."""
     if value is None:
         return default
@@ -186,7 +188,7 @@ def get_item_annotations(
     return db.query(query, list(item_ids))
 
 
-def make_item_dirname(item_row: dict) -> str:
+def make_item_dirname(item_row: dict[str, Any]) -> str:
     """Build a subdirectory name from item metadata.
 
     Format: {first-author-last}-{year}-{short-title}
@@ -299,7 +301,7 @@ def bake_annotations(
 
 
 def format_annotations_markdown(
-    item_row: dict,
+    item_row: dict[str, Any],
     annotations_df: pl.DataFrame,
 ) -> str:
     """Generate markdown with YAML frontmatter and page-grouped annotations.
@@ -357,7 +359,7 @@ def format_annotations_markdown(
         # Determine page number
         position_raw = _str_or(ann.get("position"))
         try:
-            position = json.loads(position_raw) if position_raw else {}
+            position: dict[str, Any] = json.loads(position_raw) if position_raw else {}
         except (json.JSONDecodeError, TypeError):
             position = {}
 
@@ -443,12 +445,12 @@ def _resolve_attachment_pdfs(
 
 
 def _export_item(
-    item_row: dict,
+    item_row: dict[str, Any],
     all_anns: pl.DataFrame,
     att_pdfs: list[tuple[int, Path]],
     output_dir: Path,
     warnings: list[str],
-    console=None,
+    console: Console | None = None,
 ) -> bool:
     """Export a single item with per-attachment annotation baking.
 
@@ -506,7 +508,7 @@ def export_collection(
     collection_name: str,
     output_dir: Path,
     pdfs_dir: Path | None = None,
-    console=None,
+    console: Console | None = None,
 ) -> tuple[int, int, list[str]]:
     """Export collection items with annotated PDFs and markdown.
 
@@ -569,7 +571,7 @@ def export_collection(
         title = _strip_review_prefix(Path(att["title"]).stem if att["title"] else "untitled")
 
         # Resolve PDF path
-        att_pdfs = []
+        att_pdfs: list[tuple[int, Path]] = []
         try:
             pdf_path = resolve_pdf_path(storage_dir, att["key"], att["path"], pdfs_dir=pdfs_dir)
             if pdf_path.exists():
