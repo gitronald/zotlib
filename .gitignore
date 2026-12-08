@@ -7,15 +7,20 @@ build/
 
 # Environment
 .env
+.env.*
+!.env.example
 .venv/
 
 # IDE
 .vscode/
 .idea/
-.claude
+.claude/
+.DS_Store
 
 # Testing
-.pytest_cache
+.pytest_cache/
+.hypothesis/
+.coverage.*
 .coverage
 
 # Linting
