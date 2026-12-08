@@ -1,6 +1,6 @@
 [project]
 name = "zotlib"
-version = "0.4.10"
+version = "0.4.11a0"
 description = "Extract and format bibliographic data from Zotero databases"
 authors = [
     {name = "gitronald", email = "gitronald@users.noreply.github.com"}

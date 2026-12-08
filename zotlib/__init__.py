@@ -1,6 +1,6 @@
 """Zotlib - Extract and format bibliographic data from Zotero databases."""
 
-__version__ = "0.4.10"
+__version__ = "0.4.11a0"
 
 from zotlib.database import ZoteroDatabase
 from zotlib.extractors import (
