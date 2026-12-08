@@ -1,16 +1,17 @@
 """APA citation formatter."""
 
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
 
-def _check_key_value_exists(row: dict, key: str) -> bool:
+def _check_key_value_exists(row: dict[str, Any], key: str) -> bool:
     """Check if key exists in row and is not null."""
     return key in row and row[key] is not None
 
 
-def format_apa_reference(row: dict) -> str:
+def format_apa_reference(row: dict[str, Any]) -> str:
     """Format a single item as an APA reference string.
 
     Args:
