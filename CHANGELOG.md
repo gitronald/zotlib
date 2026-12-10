@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `zotlib --version` and `zotlib -V` print `zotlib <version>` on one plain line and exit, before any other option or command is read.
+
+### Changed
+
+- `zotlib.__version__` is read from the installed package's metadata (`0+unknown` without it), not from a literal in the package.
+
 ## [0.4.10] - 2026-12-08
 
 ### Changed
