@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-import fitz
+import pymupdf
 import pytest
 
 from zotlib.covers import generate_thumbnails, is_current, render_first_page
@@ -16,7 +16,7 @@ def set_mtime(path: Path, mtime: float) -> None:
 @pytest.fixture
 def pdf_path(tmp_path: Path) -> Path:
     path = tmp_path / "smith2023study.pdf"
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page(width=200, height=300)
     page.insert_text((20, 40), "A Study")
     doc.save(path)
@@ -88,7 +88,7 @@ def interrupted_save(original):
 
 
 def test_render_interrupted_leaves_no_cover(tmp_path: Path, pdf_path: Path, monkeypatch):
-    monkeypatch.setattr(fitz.Pixmap, "save", interrupted_save(fitz.Pixmap.save))
+    monkeypatch.setattr(pymupdf.Pixmap, "save", interrupted_save(pymupdf.Pixmap.save))
     cover = tmp_path / "smith2023study-cover.png"
 
     with pytest.raises(OSError):

@@ -2,8 +2,8 @@
 
 import json
 
-import fitz
 import polars as pl
+import pymupdf
 import pytest
 
 from zotlib.exporters import (
@@ -85,7 +85,7 @@ def sample_annotations():
 def simple_pdf(tmp_path):
     """Create a minimal multi-page PDF for testing."""
     pdf_path = tmp_path / "test.pdf"
-    doc = fitz.open()
+    doc = pymupdf.open()
     for _ in range(6):
         doc.new_page(width=612, height=792)
     doc.save(str(pdf_path))
@@ -237,7 +237,7 @@ class TestBakeAnnotations:
         bake_annotations(simple_pdf, sample_annotations, output_pdf)
         assert output_pdf.exists()
 
-        doc = fitz.open(str(output_pdf))
+        doc = pymupdf.open(str(output_pdf))
         # Page 3 (index 2) should have annotations
         page = doc[2]
         annots = list(page.annots())
@@ -248,7 +248,7 @@ class TestBakeAnnotations:
         output_pdf = tmp_path / "output.pdf"
         bake_annotations(simple_pdf, sample_annotations, output_pdf)
 
-        doc = fitz.open(str(output_pdf))
+        doc = pymupdf.open(str(output_pdf))
         assert len(doc) == 6
         doc.close()
 
