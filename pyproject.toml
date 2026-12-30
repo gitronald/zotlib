@@ -24,7 +24,6 @@ zotlib = "zotlib.cli:app"
 # repotemplates release stamp, set by init.sh and install-template; inert to consumers.
 [tool.repotemplates]
 version = "0.21.1"
-keep = {".github/workflows/publish.yml" = "0.21.1"}
 
 [dependency-groups]
 dev = [
