@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
 ### Added
 
 - `zotlib --version` and `zotlib -V` print `zotlib <version>` on one plain line and exit, before any other option or command is read.
