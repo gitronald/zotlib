@@ -3,8 +3,8 @@
 from collections.abc import Callable
 from pathlib import Path
 
-import fitz
 import polars as pl
+import pymupdf
 
 from zotlib.database import ZoteroDatabase
 from zotlib.extractors import extract_attachments, extract_collections, extract_items
@@ -27,11 +27,11 @@ def write_atomic(output_path: Path, write: Callable[[Path], None]) -> None:
 
 def render_first_page(pdf_path: Path, output_path: Path, dpi: int = 300) -> None:
     """Render the first page of a PDF as a PNG image."""
-    doc = fitz.open(pdf_path)
+    doc = pymupdf.open(pdf_path)
     try:
         page = doc[0]
         zoom = dpi / 72
-        matrix = fitz.Matrix(zoom, zoom)
+        matrix = pymupdf.Matrix(zoom, zoom)
         pixmap = page.get_pixmap(matrix=matrix)
         write_atomic(output_path, lambda path: pixmap.save(str(path)))
     finally:
