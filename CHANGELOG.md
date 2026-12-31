@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
+### Added
+
+- `zotlib --version` and `zotlib -V` print `zotlib <version>` on one plain line and exit, before any other option or command is read.
+
+### Changed
+
+- `zotlib.__version__` is read from the installed package's metadata (`0+unknown` without it), not from a literal in the package.
+- PyMuPDF 2 is supported, and a new install gets it. It is a larger download than PyMuPDF 1, since it requires `onnxruntime` and `numpy`.
+
 ## [0.4.10] - 2026-12-08
 
 ### Changed

@@ -5,8 +5,8 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-import fitz
 import polars as pl
+import pymupdf
 from rich.console import Console
 
 from zotlib.database import ZoteroDatabase
@@ -69,7 +69,7 @@ def hex_to_rgb(color: str) -> tuple[float, float, float]:
     return (r / 255, g / 255, b / 255)
 
 
-def convert_zotero_rect(rect: list[float], page_height: float) -> fitz.Rect:
+def convert_zotero_rect(rect: list[float], page_height: float) -> pymupdf.Rect:
     """Convert a Zotero rect to a PyMuPDF rect.
 
     Zotero stores rects as [x0, y0, x1, y1] in PDF coordinates (bottom-left
@@ -78,7 +78,7 @@ def convert_zotero_rect(rect: list[float], page_height: float) -> fitz.Rect:
     x0, y0_bot, x1, y1_bot = rect
     y0_top = page_height - y1_bot
     y1_top = page_height - y0_bot
-    return fitz.Rect(x0, y0_top, x1, y1_top)
+    return pymupdf.Rect(x0, y0_top, x1, y1_top)
 
 
 def get_collection_items(
@@ -222,7 +222,7 @@ def bake_annotations(
         List of warnings for skipped annotations.
     """
     warnings = []
-    doc = fitz.open(pdf_path)
+    doc = pymupdf.open(pdf_path)
 
     for ann in annotations_df.iter_rows(named=True):
         ann_type = ANNOTATION_TYPES.get(ann["type"], "")
@@ -279,9 +279,9 @@ def bake_annotations(
             # Place note icon at the position
             if rects:
                 rect = convert_zotero_rect(rects[0], page_height)
-                point = fitz.Point(rect.x0, rect.y0)
+                point = pymupdf.Point(rect.x0, rect.y0)
             else:
-                point = fitz.Point(50, 50)
+                point = pymupdf.Point(50, 50)
 
             text = comment or _str_or(ann.get("text"))
             if text:
